@@ -1,0 +1,29 @@
+resources:
+  pipelines:
+    cdc_medallion_pipeline:
+      name: cdc-medallion-${bundle.target}
+      catalog: ${var.catalog}
+      target: ${var.schema_silver}
+      continuous: true
+      edition: ADVANCED
+      channel: PREVIEW
+      development: ${bundle.target == 'dev'}
+      photon: true
+      clusters:
+        - label: default
+          node_type_id: Standard_D4ds_v5
+          autoscale:
+            min_workers: 1
+            max_workers: 8
+            mode: ENHANCED
+      libraries:
+        - notebook:
+            path: ../../notebooks/02_silver_cdc.py
+        - notebook:
+            path: ../../notebooks/03_gold_marts.py
+      notifications:
+        - email_recipients: ["data-platform@example.com"]
+          alerts: [on-update-failure, on-flow-failure]
+      configuration:
+        pipelines.enableTrackHistory: "true"
+        pipelines.autoOptimize.managed: "true"

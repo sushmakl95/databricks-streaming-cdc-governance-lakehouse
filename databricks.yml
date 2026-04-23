@@ -1,0 +1,40 @@
+bundle:
+  name: streaming-cdc-lakehouse
+
+variables:
+  workspace_host:
+    description: Databricks workspace URL
+    default: https://adb-0000.0.azuredatabricks.net
+  catalog:
+    default: analytics
+  schema_bronze:
+    default: bronze
+  schema_silver:
+    default: silver
+  schema_gold:
+    default: gold
+
+include:
+  - bundles/pipelines/*.yml
+  - bundles/jobs/*.yml
+
+targets:
+  dev:
+    mode: development
+    default: true
+    workspace:
+      host: ${var.workspace_host}
+  stage:
+    mode: production
+    workspace:
+      host: ${var.workspace_host}
+    variables:
+      catalog: analytics_stage
+  prod:
+    mode: production
+    workspace:
+      host: ${var.workspace_host}
+    variables:
+      catalog: analytics_prod
+
+resources: {}

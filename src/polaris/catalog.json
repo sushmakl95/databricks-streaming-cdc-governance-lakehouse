@@ -1,0 +1,50 @@
+{
+  "apiVersion": "polaris.apache.org/v1",
+  "kind": "Catalog",
+  "name": "analytics",
+  "properties": {
+    "default-base-location": "s3://lakehouse-warehouse/",
+    "storage.type": "S3",
+    "storage.endpoint": "http://localstack:4566",
+    "storage.path-style-access": "true",
+    "storage.region": "us-east-1"
+  },
+  "namespaces": [
+    {
+      "name": "bronze",
+      "properties": {
+        "description": "Landing CDC data",
+        "owner": "data-platform",
+        "classification": "internal"
+      }
+    },
+    {
+      "name": "silver",
+      "properties": {
+        "description": "Cleansed SCD2 tables",
+        "owner": "data-platform",
+        "classification": "internal"
+      }
+    },
+    {
+      "name": "gold",
+      "properties": {
+        "description": "Business-facing marts",
+        "owner": "analytics",
+        "classification": "internal"
+      }
+    }
+  ],
+  "grants": [
+    {
+      "principal": "data-analyst",
+      "namespace": "gold",
+      "permissions": ["SELECT"]
+    },
+    {
+      "principal": "data-engineer",
+      "namespace": "silver",
+      "permissions": ["SELECT", "INSERT", "UPDATE", "DELETE"]
+    }
+  ]
+}

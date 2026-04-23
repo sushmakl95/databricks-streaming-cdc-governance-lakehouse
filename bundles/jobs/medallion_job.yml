@@ -1,0 +1,32 @@
+resources:
+  jobs:
+    daily_medallion_backfill:
+      name: daily-medallion-backfill-${bundle.target}
+      schedule:
+        quartz_cron_expression: "0 0 3 * * ?"
+        timezone_id: UTC
+      email_notifications:
+        on_failure: ["data-platform-oncall@example.com"]
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: bronze_backfill
+          notebook_task:
+            notebook_path: ../../notebooks/01_bronze_setup.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema_bronze}
+        - task_key: silver_cdc
+          depends_on:
+            - task_key: bronze_backfill
+          notebook_task:
+            notebook_path: ../../notebooks/02_silver_cdc.py
+        - task_key: gold_marts
+          depends_on:
+            - task_key: silver_cdc
+          notebook_task:
+            notebook_path: ../../notebooks/03_gold_marts.py
+        - task_key: maintenance
+          depends_on:
+            - task_key: gold_marts
+          notebook_task:
+            notebook_path: ../../notebooks/04_maintenance.py

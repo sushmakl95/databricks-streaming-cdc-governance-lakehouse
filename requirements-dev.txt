@@ -1,0 +1,8 @@
+-r requirements.txt
+pytest==8.2.0
+pytest-mock==3.14.0
+chispa==0.10.1
+ruff==0.4.4
+black==24.4.2
+yamllint==1.35.1
+PyYAML==6.0.1

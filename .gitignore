@@ -1,0 +1,32 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Spark / Delta / Hadoop
+derby.log
+metastore_db/
+spark-warehouse/
+target/
+.bsp/
+checkpoints/
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+
+# Databricks Asset Bundle state
+.databricks/

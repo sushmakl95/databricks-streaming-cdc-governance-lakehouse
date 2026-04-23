@@ -1,0 +1,22 @@
+policies:
+  row_filters:
+    - table: analytics.gold.orders_daily
+      principal: eu_analyst
+      predicate: "country IN ('DE', 'FR', 'GB')"
+    - table: analytics.gold.orders_daily
+      principal: us_analyst
+      predicate: "country IN ('US')"
+
+  column_masks:
+    - table: analytics.silver.orders
+      column: email_hash
+      mask_expression: "CASE WHEN is_member('pii_approved') THEN email_hash ELSE NULL END"
+    - table: analytics.silver.orders
+      column: total
+      mask_expression: "CASE WHEN is_member('finance') THEN total ELSE 0 END"
+
+  tag_based_access:
+    - lf_tag: {Classification: PII}
+      allow_roles: [pii_approved_role]
+    - lf_tag: {Classification: Confidential}
+      allow_roles: [finance_role, data_steward]

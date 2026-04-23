@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: debezium
+      POSTGRES_PASSWORD: debezium
+      POSTGRES_DB: orders
+    command: postgres -c wal_level=logical -c max_wal_senders=10
+    ports: ["5432:5432"]
+
+  redpanda:
+    image: redpandadata/redpanda:v24.1.2
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=1G
+      - --kafka-addr=PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr=PLAINTEXT://redpanda:9092
+    ports: ["9092:9092", "9644:9644"]
+
+  kafka-connect:
+    image: debezium/connect:2.6
+    depends_on: [redpanda, postgres]
+    environment:
+      BOOTSTRAP_SERVERS: redpanda:9092
+      GROUP_ID: connect-cluster
+      CONFIG_STORAGE_TOPIC: _connect_configs
+      OFFSET_STORAGE_TOPIC: _connect_offsets
+      STATUS_STORAGE_TOPIC: _connect_statuses
+    ports: ["8083:8083"]
+
+  polaris:
+    image: apache/polaris:latest
+    ports: ["8181:8181"]
+    environment:
+      POLARIS_BOOTSTRAP_CREDENTIALS: root,secret
+
+  localstack:
+    image: localstack/localstack:3.5
+    ports: ["4566:4566"]
+    environment:
+      SERVICES: s3,glue,iam,sts
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    ports: ["10000:10000", "10001:10001", "10002:10002"]
+    command: azurite --blobHost 0.0.0.0 --loose
+
+  spark:
+    image: bitnami/spark:3.5
+    depends_on: [redpanda, localstack]
+    environment:
+      SPARK_MODE: master
+    ports: ["7077:7077", "8080:8080"]
+    volumes:
+      - ./src:/opt/spark/work-dir/src
+      - ./notebooks:/opt/spark/work-dir/notebooks
